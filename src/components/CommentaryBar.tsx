@@ -17,19 +17,22 @@ export default function CommentaryBar({
 }) {
   const person = getPersonality(personality);
   return (
-    <div className="flex items-stretch gap-3 rounded-xl bg-navy-900/90 px-4 py-3 ring-1 ring-white/15">
+    // Mobile (<md): stacked — announcer strip on top, commentary text,
+    // then the disclosure pill. Desktop (md+): the single-row
+    // lower-third as before.
+    <div className="flex flex-col gap-2 rounded-xl bg-navy-900/90 px-3 py-3 ring-1 ring-white/15 md:flex-row md:items-stretch md:gap-3 md:px-4">
       <div
-        className="flex w-36 shrink-0 flex-col justify-center rounded-lg px-3 py-1"
+        className="flex w-full shrink-0 flex-row items-baseline gap-2 rounded-lg px-3 py-2 md:w-36 md:flex-col md:items-start md:justify-center md:gap-0 md:py-1"
         style={{ backgroundColor: person.accentColor }}
       >
         <span className="text-sm font-black leading-tight text-navy-950">{person.name}</span>
         <span className="text-[11px] font-bold leading-tight text-navy-950/80">{person.role}</span>
       </div>
-      <div className="flex min-h-12 flex-1 items-center">
+      <div className="flex min-h-12 min-w-0 flex-1 items-center">
         {loading ? (
           <span className="animate-pulse text-base text-white/60">Announcer is calling the play…</span>
         ) : commentary ? (
-          <span className="text-lg leading-snug text-white">{commentary.text}</span>
+          <span className="break-words text-base leading-snug text-white md:text-lg">{commentary.text}</span>
         ) : (
           <span className="text-base text-white/60">Broadcast commentary will appear here.</span>
         )}

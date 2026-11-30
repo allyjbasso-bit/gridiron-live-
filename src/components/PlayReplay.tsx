@@ -71,17 +71,17 @@ export default function PlayReplay({
   return (
     <div className="flex flex-col gap-4">
       {/* Type badge + context */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2 md:gap-3">
         <span className={`rounded-md px-3 py-1 text-sm font-black tracking-widest ${badgeColor}`}>
           {TYPE_LABEL[play.type]}
         </span>
-        <span className="text-base font-bold text-white/80">
+        <span className="text-sm font-bold text-white/80 md:text-base">
           Q{play.quarter} {formatClock(play.clockSeconds)}
         </span>
         {downLabel && (
-          <span className="text-base font-bold text-white/80">{downLabel}</span>
+          <span className="text-sm font-bold text-white/80 md:text-base">{downLabel}</span>
         )}
-        <span className="text-base font-bold tabular-nums text-white/80">
+        <span className="text-sm font-bold tabular-nums text-white/80 md:text-base">
           {awayTeam.abbreviation} {play.awayScore} — {homeTeam.abbreviation} {play.homeScore}
         </span>
       </div>
@@ -136,8 +136,8 @@ export default function PlayReplay({
       </div>
 
       {/* The play, in ESPN's own words */}
-      <p className="text-xl leading-snug text-white">{play.description}</p>
-      <p className="text-base font-bold text-electric-light">
+      <p className="text-base leading-snug text-white md:text-xl">{play.description}</p>
+      <p className="text-sm font-bold text-electric-light md:text-base">
         {isTouchdown
           ? 'Touchdown.'
           : play.yards > 0

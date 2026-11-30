@@ -113,23 +113,26 @@ export default function TopPlaysLoop({
       : Math.max(0, Math.floor((Date.parse(nextKickoffAt) - nowMs) / 1000));
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-black">
-      <div className="relative flex aspect-video w-[min(100vw,177.78vh)] flex-col overflow-hidden bg-navy-900">
+    // Mobile (<md): a normal vertical page — the frame is full-width
+    // with natural height and the page scrolls. Desktop (md+): the
+    // exact 16:9 TV frame as before (aspect-video, overflow-hidden).
+    <div className="flex min-h-screen w-full flex-col bg-black md:items-center md:justify-center">
+      <div className="relative flex w-full flex-col bg-navy-900 md:aspect-video md:w-[min(100vw,177.78vh)] md:overflow-hidden">
         {/* Top bar: brand + Always On mode + countdown */}
-        <div className="flex items-start justify-between p-4">
-          <div className="flex flex-col">
-            <span className="font-display text-2xl font-black tracking-wide text-white">
+        <div className="flex flex-wrap items-start justify-between gap-3 p-3 md:p-4">
+          <div className="flex min-w-0 flex-col">
+            <span className="font-display text-xl font-black tracking-wide text-white md:text-2xl">
               GRIDIRON <span className="text-electric">LIVE</span>
             </span>
             <span className="text-[11px] font-bold tracking-[0.25em] text-white/50">
               AI SPORTS NETWORK
             </span>
           </div>
-          <div className="flex flex-col items-end gap-1">
-            <span className="rounded-md bg-electric px-3 py-1 text-xs font-black tracking-widest text-navy-950">
+          <div className="flex min-w-0 flex-col items-end gap-1">
+            <span className="rounded-md bg-electric px-3 py-1 text-[11px] font-black tracking-widest text-navy-950 md:text-xs">
               ALWAYS ON
             </span>
-            <span className="text-sm font-bold text-white/80">
+            <span className="text-right text-xs font-bold text-white/80 md:text-sm">
               {secondsToKickoff === null
                 ? 'NO LIVE GAME RIGHT NOW'
                 : secondsToKickoff === 0
@@ -140,17 +143,17 @@ export default function TopPlaysLoop({
         </div>
 
         {/* Loop content */}
-        <div className="min-h-0 flex-1 px-10 pb-4">
+        <div className="px-4 pb-4 md:min-h-0 md:flex-1 md:px-10">
           {current ? (
-            <div key={current.play.id} className="animate-fade-in flex h-full flex-col gap-3">
-              <div className="flex items-baseline gap-4">
-                <h2 className="text-3xl font-black tracking-wide text-white">
+            <div key={current.play.id} className="animate-fade-in flex flex-col gap-3 md:h-full">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h2 className="text-2xl font-black tracking-wide text-white md:text-3xl">
                   TOP PLAYS OF THE WEEK
                 </h2>
-                <span className="text-xl font-black text-electric-light">
+                <span className="text-lg font-black text-electric-light md:text-xl">
                   #{current.rank} of {topPlays.length}
                 </span>
-                <span className="text-lg font-bold text-white/70">
+                <span className="text-sm font-bold text-white/70 md:text-lg">
                   WEEK {week} · {current.awayTeam.abbreviation} @ {current.homeTeam.abbreviation}
                   {' · '}
                   {current.phase === 'postgame' ? 'FINAL' : current.phase.toUpperCase()}{' '}
@@ -168,20 +171,22 @@ export default function TopPlaysLoop({
                   }}
                 />
               </div>
-              <div className="min-h-0 flex-1">
+              <div className="md:min-h-0 md:flex-1">
                 {showClip && current.clip ? (
-                  <div className="flex h-full flex-col gap-3">
+                  <div className="flex flex-col gap-3 md:h-full">
                     <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-md bg-electric px-3 py-1 text-sm font-black tracking-widest text-navy-950">
                         {current.clip.match === 'play'
                           ? 'REAL HIGHLIGHT • ESPN'
                           : 'GAME RECAP • ESPN'}
                       </span>
-                      <span className="text-base font-bold text-white/80">
+                      <span className="min-w-0 break-words text-sm font-bold text-white/80 md:text-base">
                         {current.clip.headline}
                       </span>
                     </div>
-                    <div className="min-h-0 flex-1 overflow-hidden rounded-lg bg-black ring-1 ring-white/20">
+                    {/* Mobile: the video is a full-width 16:9 block at
+                        the top. Desktop: it fills the frame's height. */}
+                    <div className="aspect-video w-full overflow-hidden rounded-lg bg-black ring-1 ring-white/20 md:min-h-0 md:flex-1 md:aspect-auto">
                       {/* Muted autoplay is required for browsers to
                           autoplay video. A failed load falls back to
                           the animated recreation below. */}
@@ -197,7 +202,7 @@ export default function TopPlaysLoop({
                         className="h-full w-full object-contain"
                       />
                     </div>
-                    <p className="text-xl leading-snug text-white">
+                    <p className="text-base leading-snug text-white md:text-xl">
                       {current.play.description}
                     </p>
                   </div>
@@ -217,11 +222,11 @@ export default function TopPlaysLoop({
               )}
             </div>
           ) : (
-            <div className="animate-fade-in flex h-full flex-col items-center justify-center gap-3 text-center">
-              <h2 className="text-3xl font-black tracking-wide text-white">
+            <div className="animate-fade-in flex flex-col items-center justify-center gap-3 text-center">
+              <h2 className="text-2xl font-black tracking-wide text-white md:text-3xl">
                 TOP PLAYS OF THE WEEK
               </h2>
-              <p className="max-w-xl text-lg text-white/70">
+              <p className="max-w-xl text-base text-white/70 md:text-lg">
                 No highlight plays yet this week — the loop starts once Week {week}{' '}
                 games have plays to rank. The next live game will take over
                 automatically when it kicks off.
@@ -231,7 +236,7 @@ export default function TopPlaysLoop({
         </div>
 
         {/* Bottom: commentary bar + ticker */}
-        <div className="flex flex-col gap-2 p-4 pt-0">
+        <div className="flex flex-col gap-2 p-3 pt-0 md:p-4 md:pt-0">
           <CommentaryBar
             commentary={commentary}
             personality={personality}

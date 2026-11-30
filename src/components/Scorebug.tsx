@@ -9,13 +9,13 @@ import { formatClock } from '@/lib/sim/nfl';
 export default function Scorebug({ game }: { game: GameState }) {
   const possessionIsAway = game.possessionTeamId === game.awayTeam.id;
   return (
-    <div className="flex items-stretch overflow-hidden rounded-md bg-navy-900/90 text-white shadow-lg ring-1 ring-white/20">
-      <div className="flex items-center gap-2 bg-navy-800 px-3 py-2">
+    <div className="flex min-w-0 items-stretch overflow-hidden rounded-md bg-navy-900/90 text-white shadow-lg ring-1 ring-white/20">
+      <div className="hidden items-center gap-2 bg-navy-800 px-3 py-2 sm:flex">
         <span className="text-[10px] font-bold tracking-widest text-electric-light">
           GRIDIRON LIVE
         </span>
       </div>
-      <div className="flex items-center gap-2 px-3 py-2">
+      <div className="flex items-center gap-2 px-2 py-2 md:px-3">
         <span className="text-xs font-bold">
           {game.awayTeam.abbreviation}
           {possessionIsAway && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-electric" />}
@@ -24,7 +24,7 @@ export default function Scorebug({ game }: { game: GameState }) {
           {game.awayScore}
         </span>
       </div>
-      <div className="flex items-center gap-2 border-l border-white/15 px-3 py-2">
+      <div className="flex items-center gap-2 border-l border-white/15 px-2 py-2 md:px-3">
         <span className="text-xs font-bold">
           {game.homeTeam.abbreviation}
           {!possessionIsAway && <span className="ml-1 inline-block h-2 w-2 rounded-full bg-electric" />}
@@ -33,7 +33,7 @@ export default function Scorebug({ game }: { game: GameState }) {
           {game.homeScore}
         </span>
       </div>
-      <div className="flex flex-col items-center justify-center border-l border-white/15 bg-electric px-3 py-1 text-navy-950">
+      <div className="flex flex-col items-center justify-center border-l border-white/15 bg-electric px-2 py-1 text-navy-950 md:px-3">
         <span className="text-[11px] font-black leading-none">
           {game.phase === 'pregame' ? 'PREGAME' : game.phase === 'halftime' ? 'HALF' : game.phase === 'postgame' ? 'FINAL' : `Q${game.quarter}`}
         </span>

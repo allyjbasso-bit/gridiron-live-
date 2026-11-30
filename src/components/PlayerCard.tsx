@@ -31,14 +31,14 @@ export default function PlayerCard({ player, team }: { player: Player; team: Tea
   }
 
   return (
-    <div className="flex flex-col items-center rounded-2xl bg-navy-800/80 p-5 text-center ring-1 ring-white/10">
+    <div className="flex flex-col items-center rounded-2xl bg-navy-800/80 p-3 text-center ring-1 ring-white/10 md:p-5">
       <div
-        className="flex h-14 w-14 items-center justify-center rounded-full text-xl font-black text-white ring-2 ring-white/30"
+        className="flex h-12 w-12 items-center justify-center rounded-full text-lg font-black text-white ring-2 ring-white/30 md:h-14 md:w-14 md:text-xl"
         style={{ backgroundColor: team.primaryColor }}
       >
         {player.number}
       </div>
-      <p className="mt-3 text-lg font-bold leading-tight text-white">{player.name}</p>
+      <p className="mt-3 text-base font-bold leading-tight text-white md:text-lg">{player.name}</p>
       <p className="text-sm font-semibold text-electric-light">
         {team.abbreviation} · {player.position}
       </p>

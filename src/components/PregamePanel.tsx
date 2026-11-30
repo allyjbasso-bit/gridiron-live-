@@ -12,32 +12,32 @@ export default function PregamePanel({ game }: { game: GameState }) {
   const homeRb = game.players.find((p) => p.teamId === game.homeTeam.id && p.position === 'RB');
 
   return (
-    <div className="animate-fade-in flex h-full flex-col justify-center px-10">
+    <div className="animate-fade-in flex flex-col justify-center px-4 md:h-full md:px-10">
       <p className="text-center text-sm font-bold tracking-[0.3em] text-electric-light">
         PREGAME ANALYSIS · WEEK {game.week}
       </p>
-      <h2 className="mt-2 text-center text-4xl font-black text-white">
+      <h2 className="mt-2 text-center text-2xl font-black text-white md:text-4xl">
         {game.awayTeam.city} {game.awayTeam.name} at {game.homeTeam.city} {game.homeTeam.name}
       </h2>
-      <p className="mt-2 text-center text-lg text-white/70">
+      <p className="mt-2 text-center text-base text-white/70 md:text-lg">
         Records: {game.awayTeam.abbreviation} {game.awayTeam.wins}-{game.awayTeam.losses} ·{' '}
         {game.homeTeam.abbreviation} {game.homeTeam.wins}-{game.homeTeam.losses}
       </p>
 
-      <div className="mx-auto mt-8 grid w-full max-w-4xl grid-cols-2 gap-4">
-        <div className="rounded-2xl bg-navy-800/80 p-5 ring-1 ring-white/10">
-          <p className="text-sm font-bold tracking-widest text-electric-light">KEY PLAYERS — {game.awayTeam.abbreviation}</p>
-          <p className="mt-2 text-lg text-white">QB {awayQb ? awayQb.name : '—'} #{awayQb ? awayQb.number : ''}</p>
-          <p className="text-lg text-white">RB {awayRb ? awayRb.name : '—'} #{awayRb ? awayRb.number : ''}</p>
+      <div className="mx-auto mt-5 grid w-full max-w-4xl grid-cols-2 gap-3 md:mt-8 md:gap-4">
+        <div className="rounded-2xl bg-navy-800/80 p-3 ring-1 ring-white/10 md:p-5">
+          <p className="text-xs font-bold tracking-widest text-electric-light md:text-sm">KEY PLAYERS — {game.awayTeam.abbreviation}</p>
+          <p className="mt-2 text-base text-white md:text-lg">QB {awayQb ? awayQb.name : '—'} #{awayQb ? awayQb.number : ''}</p>
+          <p className="text-base text-white md:text-lg">RB {awayRb ? awayRb.name : '—'} #{awayRb ? awayRb.number : ''}</p>
         </div>
-        <div className="rounded-2xl bg-navy-800/80 p-5 ring-1 ring-white/10">
-          <p className="text-sm font-bold tracking-widest text-electric-light">KEY PLAYERS — {game.homeTeam.abbreviation}</p>
-          <p className="mt-2 text-lg text-white">QB {homeQb ? homeQb.name : '—'} #{homeQb ? homeQb.number : ''}</p>
-          <p className="text-lg text-white">RB {homeRb ? homeRb.name : '—'} #{homeRb ? homeRb.number : ''}</p>
+        <div className="rounded-2xl bg-navy-800/80 p-3 ring-1 ring-white/10 md:p-5">
+          <p className="text-xs font-bold tracking-widest text-electric-light md:text-sm">KEY PLAYERS — {game.homeTeam.abbreviation}</p>
+          <p className="mt-2 text-base text-white md:text-lg">QB {homeQb ? homeQb.name : '—'} #{homeQb ? homeQb.number : ''}</p>
+          <p className="text-base text-white md:text-lg">RB {homeRb ? homeRb.name : '—'} #{homeRb ? homeRb.number : ''}</p>
         </div>
       </div>
 
-      <p className="mt-8 text-center text-xl font-bold text-white">
+      <p className="mt-5 text-center text-lg font-bold text-white md:mt-8 md:text-xl">
         Kickoff in {game.pregameTicksRemaining} {game.pregameTicksRemaining === 1 ? 'moment' : 'moments'} — simulated broadcast
       </p>
     </div>

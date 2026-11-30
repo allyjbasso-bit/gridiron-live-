@@ -365,16 +365,16 @@ function AlwaysOnView() {
           scene={scene}
         />
         {replayPlay && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-8">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 md:p-8">
             <div
               key={replayPlay.id}
-              className="animate-fade-in w-full max-w-5xl rounded-2xl bg-navy-900 p-6 ring-2 ring-electric"
+              className="animate-fade-in w-full max-w-5xl rounded-2xl bg-navy-900 p-4 ring-2 ring-electric md:p-6"
             >
-              <div className="mb-4 flex items-center gap-3">
+              <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span className="rounded-md bg-electric px-3 py-1 text-sm font-black tracking-widest text-navy-950">
                   REPLAY
                 </span>
-                <span className="text-lg font-bold text-white">
+                <span className="text-base font-bold text-white md:text-lg">
                   Key play — back to live in a moment
                 </span>
               </div>
