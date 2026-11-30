@@ -187,6 +187,10 @@ function AlwaysOnView() {
   // re-broadcast NFL footage. The website loop (?mode=247 alone)
   // plays the real clips.
   const clipsOff = params.get('clips') === 'off';
+  // Preview: ?show=top-plays forces the Top Plays loop even while a
+  // game is live — so the clips version can be watched on demand
+  // instead of waiting for the next no-game window.
+  const forceTopPlays = params.get('show') === 'top-plays';
   const { programming, game, broadcastStatus, status, error } = useAlwaysOn();
 
   const [commentary, setCommentary] = useState<CommentaryItem | null>(null);
@@ -332,7 +336,7 @@ function AlwaysOnView() {
     );
   }
 
-  if (programming.mode === 'live') {
+  if (programming.mode === 'live' && !forceTopPlays) {
     if (!game) {
       return (
         <div className="flex min-h-screen items-center justify-center bg-navy-950">

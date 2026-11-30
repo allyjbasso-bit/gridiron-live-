@@ -248,6 +248,10 @@ clips exist. The website loop (`?mode=247` alone) plays the real
 clips. The API still returns clips in both cases — only the UI
 ignores them when `clips=off`.
 
+**Preview the loop on demand.** `?mode=247&show=top-plays` forces the
+Top Plays loop even while a game is live — the clips version on
+demand, instead of waiting for the next no-game window.
+
 **Putting it on YouTube**
 
 1. Open `https://<your-domain>/broadcast?mode=247&clips=off` as a
