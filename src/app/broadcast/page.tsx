@@ -21,8 +21,7 @@ import type {
  * /broadcast — the clean OBS-capturable broadcast view.
  * No navigation, no admin controls. Reads ?game=<id> and ?scene=<scene>.
  * 16:9 stage, live scoreboard, play-by-play, stats, player cards,
- * league ticker, and an AI commentary bar that always carries the
- * "AI-GENERATED COMMENTARY" disclosure.
+ * league ticker, and a commentary bar.
  *
  * ?mode=247 switches on the Always On (24/7) stream: the page polls
  * /api/programming and runs the live game when one is on air, the

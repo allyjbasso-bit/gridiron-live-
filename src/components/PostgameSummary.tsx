@@ -49,7 +49,7 @@ export default function PostgameSummary({ game }: { game: GameState }) {
         </div>
       </div>
       <p className="mt-5 text-center text-sm text-white/50 md:mt-8">
-        Gridiron Live — AI Sports Network · Simulated game · Commentary is AI-generated from verified game data.
+        Gridiron Live — Sports Network · Simulated game · Commentary from verified game data.
       </p>
     </div>
   );

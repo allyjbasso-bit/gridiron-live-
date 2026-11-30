@@ -16,10 +16,8 @@ import Ticker from './Ticker';
  *
  * Shows the ranked plays one at a time, auto-advancing every 20
  * seconds and looping back to #1, each as an animated recreation
- * (PlayReplay) with the AI commentary line in the lower third.
- * The "AI-GENERATED COMMENTARY" disclosure stays visible, same as
- * the live broadcast. The countdown strip tells viewers when the
- * next live game kicks off.
+ * (PlayReplay) with the commentary line in the lower third.
+ * The countdown strip tells viewers when the next live game kicks off.
  */
 
 const ADVANCE_MS = 20000;
@@ -125,7 +123,7 @@ export default function TopPlaysLoop({
               GRIDIRON <span className="text-electric">LIVE</span>
             </span>
             <span className="text-[11px] font-bold tracking-[0.25em] text-white/50">
-              AI SPORTS NETWORK
+              SPORTS NETWORK
             </span>
           </div>
           <div className="flex min-w-0 flex-col items-end gap-1">

@@ -61,7 +61,7 @@ export default function BroadcastStage({
               GRIDIRON <span className="text-electric">LIVE</span>
             </span>
             <span className="text-[11px] font-bold tracking-[0.25em] text-white/50">
-              AI SPORTS NETWORK
+              SPORTS NETWORK
             </span>
           </div>
           {game.phase !== 'pregame' && <Scorebug game={game} />}

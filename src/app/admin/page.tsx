@@ -264,8 +264,7 @@ export default function AdminPage() {
               {status?.ttsMuted ? 'Unmute announcer audio (TTS)' : 'Mute announcer audio (TTS)'}
             </button>
             <p className="mt-4 text-xs leading-relaxed text-white/50">
-              Commentary is generated from verified game data only and is always labelled
-              “AI-GENERATED COMMENTARY” on the broadcast. No scores, plays, statistics or
+              Commentary is generated from verified game data only. No scores, plays, statistics or
               player information are ever invented.
             </p>
           </section>

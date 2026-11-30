@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Gridiron Live — AI Sports Network',
+  title: 'Gridiron Live — Sports Network',
   description:
-    'Fully automated AI-powered sports broadcasting. Live scores, play-by-play, team stats, player cards and AI-generated commentary.',
+    'Fully automated sports broadcasting. Live scores, play-by-play, team stats, player cards and commentary.',
 };
 
 // Without this, mobile browsers render at a ~980px layout viewport

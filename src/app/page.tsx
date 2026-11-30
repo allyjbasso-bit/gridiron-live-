@@ -4,7 +4,7 @@ const FEATURES = [
   { title: 'Live scoreboard', text: 'Real-time score, clock, down and distance — the full TV scorebug, always on screen.' },
   { title: 'Automatic game selection', text: 'The director picks the most watchable live game by closeness and scoring, with no operator input.' },
   { title: 'Play-by-play + stats', text: 'Every play logged, team stats compared head-to-head, player cards for the standouts.' },
-  { title: 'AI commentary', text: 'Two announcer personalities call the game from verified data only — never invented. Clearly disclosed on screen.' },
+  { title: 'Commentary', text: 'Two announcer personalities call the game from verified data only — never invented.' },
   { title: 'Pregame, halftime, postgame', text: 'The show runs itself: analysis before kickoff, a halftime report, and a full postgame summary.' },
   { title: 'OBS-ready broadcast', text: 'A clean 16:9 broadcast URL with no menus or admin controls — point an OBS Browser Source at it.' },
 ];
@@ -18,7 +18,7 @@ export default function HomePage() {
             <p className="font-display text-2xl font-black tracking-wide">
               GRIDIRON <span className="text-electric">LIVE</span>
             </p>
-            <p className="text-xs font-bold tracking-[0.25em] text-white/50">AI SPORTS NETWORK</p>
+            <p className="text-xs font-bold tracking-[0.25em] text-white/50">SPORTS NETWORK</p>
           </div>
           <nav className="flex gap-3">
             <Link
@@ -39,14 +39,14 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-6xl px-6 py-16 text-center">
         <p className="text-sm font-bold tracking-[0.3em] text-electric-light">
-          FULLY AUTOMATED · AI-POWERED SPORTS BROADCASTING
+          FULLY AUTOMATED · SPORTS BROADCASTING
         </p>
         <h1 className="mx-auto mt-4 max-w-3xl font-display text-5xl font-black leading-tight">
           A professional sports broadcast that runs itself.
         </h1>
         <p className="mx-auto mt-4 max-w-2xl text-lg text-white/70">
           Live scores, automatic game selection, play-by-play, stats, player cards and
-          AI-generated commentary from two announcer personalities — on a clean 16:9
+          commentary from two announcer personalities — on a clean 16:9
           stage built for televisions and YouTube livestreams.
         </p>
         <div className="mt-8 flex justify-center gap-3">
@@ -80,7 +80,7 @@ export default function HomePage() {
       </section>
 
       <footer className="border-t border-white/10 py-6 text-center text-xs text-white/40">
-        Gridiron Live — AI Sports Network · Commentary is AI-generated from verified game data and disclosed on screen.
+        Gridiron Live — Sports Network · Commentary from verified game data.
         Simulated players use fictional names; no real player statistics are shown.
       </footer>
     </main>

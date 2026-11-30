@@ -18,8 +18,7 @@ export const dynamic = 'force-dynamic';
  *  3. The response echoes `factsUsed` and the `snapshotId` of the exact
  *     game state the line was generated from, so every line is traceable.
  *  4. Without an OpenAI key the route falls back to a deterministic
- *     template built ONLY from the same facts — still grounded, still
- *     disclosed as AI-generated on screen.
+ *     template built ONLY from the same facts — still grounded.
  */
 
 function topBy(players: Player[], pick: (p: Player) => number): Player | undefined {
