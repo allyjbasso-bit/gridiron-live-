@@ -816,8 +816,14 @@ export class EspnProvider implements SportsDataProvider {
     const away = comp.competitors?.find((c) => c.homeAway === 'away');
     if (!home?.team || !away?.team) return null;
 
-    const homeTeam = mapTeam(home.team, home.records);
-    const awayTeam = mapTeam(away.team, away.records);
+    // The summary's competitors carry no `records` — the scoreboard
+    // event does (e.g. overall "9-3"). Prefer the board event's records
+    // and fall back to the summary's, so team records never read 0-0.
+    const boardComp = boardEvent?.competitions?.[0];
+    const boardHome = boardComp?.competitors?.find((c) => c.homeAway === 'home');
+    const boardAway = boardComp?.competitors?.find((c) => c.homeAway === 'away');
+    const homeTeam = mapTeam(home.team, boardHome?.records ?? home.records);
+    const awayTeam = mapTeam(away.team, boardAway?.records ?? away.records);
     const teamByEspnId = new Map<string, Team>();
     if (home.team.id) teamByEspnId.set(home.team.id, homeTeam);
     if (away.team.id) teamByEspnId.set(away.team.id, awayTeam);
