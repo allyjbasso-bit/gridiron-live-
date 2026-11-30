@@ -1,4 +1,4 @@
-import type { GameState, GameSummary, PlayEvent } from './types';
+import type { GameState, GameSummary, PlayEvent, VideoClip } from './types';
 import {
   getEngineGame,
   getEngineGames,
@@ -40,6 +40,8 @@ export interface SportsDataProvider {
   tick(gameId: string): Promise<GameState | null>;
   /** Mapped play-by-play for one game — the Always On Top Plays engine. */
   getEventPlays(gameId: string): Promise<PlayEvent[]>;
+  /** Real ESPN highlight clips for one game (may be empty). */
+  getEventVideos(gameId: string): Promise<VideoClip[]>;
   /** ISO kickoff of the next scheduled game, or null when none is scheduled. */
   getNextKickoffAt(): Promise<string | null>;
 }
@@ -105,6 +107,11 @@ export class SimulatedProvider implements SportsDataProvider {
     return getEngineGame(gameId)?.plays ?? [];
   }
 
+  async getEventVideos(_gameId: string): Promise<VideoClip[]> {
+    // The simulated engine has no video footage.
+    return [];
+  }
+
   async getNextKickoffAt(): Promise<string | null> {
     // The simulated week is always "now" — there is no future kickoff.
     return null;
@@ -157,6 +164,10 @@ export class LicensedProviderStub implements SportsDataProvider {
   }
 
   async getEventPlays(_gameId: string): Promise<PlayEvent[]> {
+    throw this.notConfigured();
+  }
+
+  async getEventVideos(_gameId: string): Promise<VideoClip[]> {
     throw this.notConfigured();
   }
 

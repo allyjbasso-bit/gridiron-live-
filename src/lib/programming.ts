@@ -3,6 +3,8 @@ import type {
   PlayEvent,
   ProgrammingState,
   TopPlay,
+  TopPlayClip,
+  VideoClip,
 } from './types';
 import { resolveActiveProvider, type SportsDataProvider } from './data-provider';
 
@@ -54,6 +56,122 @@ export function highlightScore(play: PlayEvent): number {
     default:
       return play.yards;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Clip matching                                                       */
+/*                                                                     */
+/* Each ranked play gets the best real ESPN clip from its own game:    */
+/* an exact play clip when the clip names the scoring player and a     */
+/* scoring keyword, else the game's recap clip, else null (the UI     */
+/* falls back to the animated recreation). Clips are never taken from  */
+/* another game, and expired clips (past timeRestrictions expiry)      */
+/* are never served.                                                   */
+/* ------------------------------------------------------------------ */
+
+/** All `X.Lastname` tokens in a play description, in order. */
+function lastNamesIn(text: string): string[] {
+  const names: string[] = [];
+  const re = /\b[A-Z]\.([A-Za-z][A-Za-z\-']*)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) names.push(m[1]);
+  return names;
+}
+
+/**
+ * The player the highlight is about: for a pass, the receiver after
+ * "to X.Last"; otherwise the first player named (rusher, kicker,
+ * sacked QB). Defensive — returns null when nothing parses.
+ */
+function scoringPlayerLastName(play: PlayEvent): string | null {
+  const receiver = play.description.match(/to\s+[A-Z]\.([A-Za-z][A-Za-z\-']*)/);
+  if (receiver) return receiver[1];
+  return lastNamesIn(play.description)[0] ?? null;
+}
+
+/** Scoring keywords that must appear in a clip for a play of this type. */
+function keywordsForType(type: PlayEvent['type']): string[] {
+  switch (type) {
+    case 'touchdown':
+      return ['touchdown', 'end zone', 'scores', 'takes it in', 'finds the end zone'];
+    case 'turnover':
+      return ['interception', 'intercepted', 'fumble', 'pick-six', 'pick six', 'turnover'];
+    case 'sack':
+      return ['sack', 'sacked'];
+    case 'field-goal':
+      return ['field goal', 'extra point', 'kicks'];
+    default:
+      return ['catch', 'run', 'pass', 'yard'];
+  }
+}
+
+/** Headlines that describe the game as a whole, not one play. */
+const RECAP_PATTERN = /win over|recap|erase|comeback|thrilling win|highlights|final\b/i;
+
+function isRecapClip(clip: VideoClip): boolean {
+  return RECAP_PATTERN.test(clip.headline);
+}
+
+function isExpired(clip: VideoClip, now: number): boolean {
+  if (!clip.expiresAt) return false;
+  const t = Date.parse(clip.expiresAt);
+  return Number.isFinite(t) && t <= now;
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Whole-word mention, so a name like "King" can't match "taking". */
+function mentions(text: string, name: string): boolean {
+  return new RegExp(`\\b${escapeRegExp(name.toLowerCase())}\\b`).test(text);
+}
+
+/**
+ * Best clip for one play from that play's own game. `usedClipIds`
+ * keeps one clip from showing for two different plays in the same
+ * loop (a recap may repeat only when it is the game's only clip).
+ */
+function matchClipForPlay(
+  play: PlayEvent,
+  clips: VideoClip[],
+  usedClipIds: Set<string>,
+  now: number,
+): TopPlayClip | null {
+  const live = clips.filter((c) => !isExpired(c, now));
+  const scorer = scoringPlayerLastName(play);
+  const candidates = lastNamesIn(play.description);
+  const keywords = keywordsForType(play.type);
+
+  // 1. Exact play clip: names the scoring player + a scoring keyword,
+  //    and is not a game recap. For turnovers/sacks the clip may name
+  //    any player from the play (the defender is often in parens).
+  for (const clip of live) {
+    if (usedClipIds.has(clip.id) || isRecapClip(clip)) continue;
+    const text = `${clip.headline} ${clip.description}`.toLowerCase();
+    const nameHit =
+      (scorer !== null && mentions(text, scorer)) ||
+      ((play.type === 'turnover' || play.type === 'sack') &&
+        candidates.some((n) => mentions(text, n)));
+    const keywordHit = keywords.some((k) => text.includes(k));
+    if (nameHit && keywordHit) {
+      usedClipIds.add(clip.id);
+      return { ...clip, match: 'play' };
+    }
+  }
+
+  // 2. Game recap fallback — labelled as the recap, not the play.
+  for (const clip of live) {
+    if (!isRecapClip(clip) || usedClipIds.has(clip.id)) continue;
+    usedClipIds.add(clip.id);
+    return { ...clip, match: 'recap' };
+  }
+  // A recap already used for an earlier play: reuse it rather than
+  // dropping to the animation when it is the game's only clip.
+  for (const clip of live) {
+    if (isRecapClip(clip)) return { ...clip, match: 'recap' };
+  }
+  return null;
 }
 
 /* ------------------------------------------------------------------ */
@@ -157,6 +275,7 @@ export async function getTopPlaysOfWeek(
         homeScoreNow: game.homeScore,
         awayScoreNow: game.awayScore,
         phase: game.phase,
+        clip: null, // attached below, after ranking
       });
     }
   }
@@ -171,6 +290,28 @@ export async function getTopPlaysOfWeek(
   ranked.forEach((p, i) => {
     p.rank = i + 1;
   });
+
+  // Attach the best real clip per play, from that play's own game
+  // only. One game's video fetch failing never kills the list — that
+  // game just gets animated recreations.
+  const distinctGameIds = [...new Set(ranked.map((p) => p.gameId))];
+  const clipsByGame = new Map<string, VideoClip[]>();
+  await mapWithConcurrency(distinctGameIds, 4, async (gameId) => {
+    try {
+      clipsByGame.set(gameId, await provider.getEventVideos(gameId));
+    } catch {
+      clipsByGame.set(gameId, []);
+    }
+  });
+  const usedClipIds = new Set<string>();
+  for (const topPlay of ranked) {
+    topPlay.clip = matchClipForPlay(
+      topPlay.play,
+      clipsByGame.get(topPlay.gameId) ?? [],
+      usedClipIds,
+      now,
+    );
+  }
 
   topPlaysCache = { at: now, week, plays: ranked };
   return ranked;

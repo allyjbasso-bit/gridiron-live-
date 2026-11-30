@@ -10,8 +10,9 @@ import { formatClock } from '@/lib/sim/nfl';
  * A field strip with yard lines; the ball (in the possessing team's
  * colour) animates from the play's starting yard line to where it
  * ended, using only the play's own `yardLine` and `yards` fields.
- * This is an animated recreation built from ESPN play data — not
- * video footage (ESPN's API supplies no video).
+ * This is the fallback shown when ESPN has no real clip for the play
+ * (and the only version used on the stream-safe OBS feed) — the Top
+ * Plays loop shows the real ESPN clip when one exists.
  *
  * Used by the Top Plays loop and by the live key-play replay overlay,
  * so both views show the same recreation.

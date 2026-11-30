@@ -9,6 +9,7 @@ import type {
   PlayerStats,
   Team,
   TeamGameStats,
+  VideoClip,
 } from './types';
 import type { SportsDataProvider } from './data-provider';
 import { NFL_TEAMS } from './sim/nfl';
@@ -253,6 +254,40 @@ interface EspnPlaysResponse {
   pageSize?: number;
   pageCount?: number;
   items?: EspnPlay[];
+}
+
+/**
+ * Raw ESPN video clip, from the /videos?event={id} endpoint (or the
+ * `videos` array on a game summary). `links.source.href` is a direct
+ * MP4 on ESPN's CDN — verified HTTP 200 — and `links.source.HLS.href`
+ * is the HLS stream. Clips carry timeRestrictions with an
+ * expirationDate ~2 days after publish; expired clips must not be
+ * served. Not every game has clips (the array is often empty).
+ */
+interface EspnVideo {
+  id?: number | string;
+  headline?: string;
+  description?: string;
+  duration?: number;
+  thumbnail?: string;
+  timeRestrictions?: {
+    embargoDate?: string;
+    expirationDate?: string;
+  };
+  links?: {
+    source?: {
+      href?: string;
+      HD?: { href?: string };
+      HLS?: { href?: string };
+    };
+    mobile?: {
+      source?: { href?: string };
+    };
+  };
+}
+
+interface EspnVideosResponse {
+  videos?: EspnVideo[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -681,6 +716,16 @@ interface GameCacheEntry {
 let scoreboardCache: ScoreboardCache | null = null;
 const gameCache = new Map<string, GameCacheEntry>();
 
+/** Per-game video clips, cached 5 minutes like the Top Plays list. */
+const VIDEOS_TTL_MS = 5 * 60 * 1000;
+
+interface VideosCacheEntry {
+  at: number;
+  clips: VideoClip[];
+}
+
+const videosCache = new Map<string, VideosCacheEntry>();
+
 function scoreboardUrl(league: EspnLeagueConfig): string {
   return `${SITE_BASE}/${league.segment}/scoreboard`;
 }
@@ -697,6 +742,12 @@ function playsUrl(league: EspnLeagueConfig, eventId: string, page: number): stri
     `${CORE_BASE}/${league.sport}/leagues/${league.league}/events/${encodeURIComponent(eventId)}` +
     `/competitions/${encodeURIComponent(eventId)}/plays?limit=100&page=${page}`
   );
+}
+
+function videosUrl(league: EspnLeagueConfig, eventId: string): string {
+  // The videos endpoint needs the event id — without it the API 400s
+  // ("Bad event id: 'null'"). Returns { videos: [...] }.
+  return `${SITE_BASE}/${league.segment}/videos?event=${encodeURIComponent(eventId)}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -806,6 +857,40 @@ export class EspnProvider implements SportsDataProvider {
     if (away.team.id) teamByEspnId.set(away.team.id, awayTeam);
     const raw = await this.fetchAllPlays(cleanId);
     return mapPlays(raw, cleanId, teamByEspnId, homeTeam);
+  }
+
+  /**
+   * Real ESPN highlight clips for one game, from the /videos endpoint.
+   * Normalised to VideoClip; clips with no playable MP4 are dropped.
+   * Cached 5 minutes per game. An empty array is a real answer — not
+   * every game has clips — so it is cached too.
+   */
+  async getEventVideos(eventId: string): Promise<VideoClip[]> {
+    const cleanId = eventId.replace(/^espn-/, '');
+    if (!/^\d+$/.test(cleanId)) return [];
+    const now = Date.now();
+    const cached = videosCache.get(cleanId);
+    if (cached && now - cached.at < VIDEOS_TTL_MS) return cached.clips;
+
+    const res = await espnFetch<EspnVideosResponse>(videosUrl(this.league, cleanId));
+    const clips: VideoClip[] = [];
+    for (const v of res.videos ?? []) {
+      const mp4Url =
+        v.links?.source?.href ?? v.links?.mobile?.source?.href ?? null;
+      if (!mp4Url) continue; // no playable file — not usable in the loop
+      clips.push({
+        id: String(v.id ?? ''),
+        headline: v.headline ?? '',
+        description: v.description ?? '',
+        durationSeconds: typeof v.duration === 'number' ? v.duration : 0,
+        thumbnailUrl: v.thumbnail ?? null,
+        mp4Url,
+        hlsUrl: v.links?.source?.HLS?.href ?? null,
+        expiresAt: v.timeRestrictions?.expirationDate ?? null,
+      });
+    }
+    videosCache.set(cleanId, { at: now, clips });
+    return clips;
   }
 
   /**

@@ -190,6 +190,34 @@ export interface BroadcastStatus {
 }
 
 /**
+ * A real ESPN highlight clip for one game, normalised from the
+ * /videos endpoint. `mp4Url` is the direct ESPN CDN file — verified
+ * to play. Clips expire ~2 days after publish (see `expiresAt`):
+ * never serve an expired clip.
+ */
+export interface VideoClip {
+  id: string;
+  headline: string;
+  description: string;
+  /** Clip length in seconds. */
+  durationSeconds: number;
+  thumbnailUrl: string | null;
+  /** Direct MP4 on ESPN's CDN, or null when ESPN supplies none. */
+  mp4Url: string | null;
+  hlsUrl: string | null;
+  /** ISO expiry from ESPN's timeRestrictions, or null when unbounded. */
+  expiresAt: string | null;
+}
+
+/** How a clip relates to the play it is shown with. */
+export type ClipMatch = 'play' | 'recap';
+
+/** A VideoClip attached to a Top Play, with its match kind. */
+export interface TopPlayClip extends VideoClip {
+  match: ClipMatch;
+}
+
+/**
  * One ranked highlight for the Always On (24/7) Top Plays loop.
  * Every field is copied from a real ESPN play + its scoreboard game —
  * the rank/score are computed from the play's type and yards only.
@@ -211,6 +239,12 @@ export interface TopPlay {
   homeScoreNow: number;
   awayScoreNow: number;
   phase: BroadcastPhase;
+  /**
+   * Real ESPN clip for this play (`match: 'play'`) or the game's
+   * recap (`match: 'recap'`), or null when ESPN has no usable clip —
+   * the UI then shows the animated recreation instead.
+   */
+  clip: TopPlayClip | null;
 }
 
 /** Always On programming mode: live game on air, or Top Plays loop. */

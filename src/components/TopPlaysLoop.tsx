@@ -43,6 +43,7 @@ export default function TopPlaysLoop({
   commentaryLoading,
   personality,
   onCurrentPlayChange,
+  clipsOff = false,
 }: {
   topPlays: TopPlay[];
   games: GameSummary[];
@@ -53,10 +54,17 @@ export default function TopPlaysLoop({
   commentaryLoading: boolean;
   personality: PersonalityId;
   onCurrentPlayChange: (play: TopPlay) => void;
+  /**
+   * Stream-safe mode (?clips=off on /broadcast): always show the
+   * animated recreation, even when a real clip exists. The OBS →
+   * YouTube feed uses this so no NFL footage is re-broadcast.
+   */
+  clipsOff?: boolean;
 }) {
   const [index, setIndex] = useState(0);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [progressed, setProgressed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
 
   const safeIndex = topPlays.length === 0 ? 0 : index % topPlays.length;
   const current = topPlays[safeIndex] ?? null;
@@ -65,9 +73,20 @@ export default function TopPlaysLoop({
   // Restart the progress bar each time a new play comes on screen.
   useEffect(() => {
     setProgressed(false);
+    setVideoFailed(false);
     const t = setTimeout(() => setProgressed(true), 50);
     return () => clearTimeout(t);
   }, [currentPlayId]);
+
+  // Belt-and-braces expiry check: the server already filters expired
+  // clips, but the ranked list is cached 5 minutes — never play a
+  // clip whose expiry has passed while it sat in the cache.
+  const clipExpired =
+    current?.clip?.expiresAt != null &&
+    Number.isFinite(Date.parse(current.clip.expiresAt)) &&
+    Date.parse(current.clip.expiresAt) <= nowMs;
+  const showClip =
+    !clipsOff && current?.clip !== null && current?.clip !== undefined && !clipExpired && !videoFailed;
 
   // Auto-advance through the ranked list, looping back to #1.
   useEffect(() => {
@@ -150,11 +169,45 @@ export default function TopPlaysLoop({
                 />
               </div>
               <div className="min-h-0 flex-1">
-                <PlayReplay
-                  play={current.play}
-                  homeTeam={current.homeTeam}
-                  awayTeam={current.awayTeam}
-                />
+                {showClip && current.clip ? (
+                  <div className="flex h-full flex-col gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="rounded-md bg-electric px-3 py-1 text-sm font-black tracking-widest text-navy-950">
+                        {current.clip.match === 'play'
+                          ? 'REAL HIGHLIGHT • ESPN'
+                          : 'GAME RECAP • ESPN'}
+                      </span>
+                      <span className="text-base font-bold text-white/80">
+                        {current.clip.headline}
+                      </span>
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-hidden rounded-lg bg-black ring-1 ring-white/20">
+                      {/* Muted autoplay is required for browsers to
+                          autoplay video. A failed load falls back to
+                          the animated recreation below. */}
+                      <video
+                        key={`${current.play.id}-${current.clip.id}`}
+                        src={current.clip.mp4Url ?? undefined}
+                        poster={current.clip.thumbnailUrl ?? undefined}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        onError={() => setVideoFailed(true)}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <p className="text-xl leading-snug text-white">
+                      {current.play.description}
+                    </p>
+                  </div>
+                ) : (
+                  <PlayReplay
+                    play={current.play}
+                    homeTeam={current.homeTeam}
+                    awayTeam={current.awayTeam}
+                  />
+                )}
               </div>
               {source !== 'espn-live' && (
                 <p className="text-sm text-white/50">

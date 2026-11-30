@@ -182,6 +182,11 @@ const REPLAY_MS = 12000;
 function AlwaysOnView() {
   const params = useSearchParams();
   const sceneParam = params.get('scene') as BroadcastScene | null;
+  // Stream-safe mode: ?clips=off forces animated recreations even
+  // when real clips exist — the OBS → YouTube feed must not
+  // re-broadcast NFL footage. The website loop (?mode=247 alone)
+  // plays the real clips.
+  const clipsOff = params.get('clips') === 'off';
   const { programming, game, broadcastStatus, status, error } = useAlwaysOn();
 
   const [commentary, setCommentary] = useState<CommentaryItem | null>(null);
@@ -398,6 +403,7 @@ function AlwaysOnView() {
         commentaryLoading={commentaryLoading}
         personality={personality}
         onCurrentPlayChange={handleTopPlayChange}
+        clipsOff={clipsOff}
       />
     </div>
   );

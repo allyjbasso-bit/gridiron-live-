@@ -227,18 +227,35 @@ games are fetched at once so the ESPN request rate stays gentle.
 Scoreboard reads reuse the adapter's 30s cache — the programming poll
 adds no extra scoreboard fetches.
 
-**The replays are animated recreations, not video.** ESPN's API
-supplies play-by-play text, not footage. Each replay is drawn from the
-play's own data (starting yard line, yards gained, score, quarter and
-clock) as a ball moving across a field strip. That is also what keeps
-the stream safe to run 24/7: real NFL footage on YouTube would face
-copyright claims and takedowns; these recreations are original content
-built from data.
+**Real highlight clips — with an animated fallback.** Each Top Play
+shows its real ESPN highlight video when ESPN has one: the loop
+fetches clips from ESPN's `/videos` endpoint for each game, matches a
+clip to the play by the scoring player's name plus a scoring keyword
+(`match: 'play'`), and falls back to that game's recap clip
+(`match: 'recap'`) when no play clip matches. Clips are labelled on
+screen ("REAL HIGHLIGHT • ESPN" / "GAME RECAP • ESPN"). When ESPN
+has no clip for a play — not every game has clips — the loop shows
+the animated recreation instead, and a failed video load falls back
+to the recreation too. Clips expire about 2 days after publish
+(ESPN's `timeRestrictions`), so older plays in the week always fall
+back to the animation; expired clips are never served. Video credit:
+ESPN.
+
+**Stream-safe mode for YouTube.** Real NFL footage must NOT be
+re-broadcast to YouTube (Content ID claims): the OBS feed uses
+`?mode=247&clips=off`, which forces animated recreations even when
+clips exist. The website loop (`?mode=247` alone) plays the real
+clips. The API still returns clips in both cases — only the UI
+ignores them when `clips=off`.
 
 **Putting it on YouTube**
 
-1. Open `https://<your-domain>/broadcast?mode=247` as a **Browser
-   Source in OBS** (1920×1080, same as the standard setup above).
+1. Open `https://<your-domain>/broadcast?mode=247&clips=off` as a
+   **Browser Source in OBS** (1920×1080, same as the standard setup
+   above). The `&clips=off` part is what keeps the YouTube stream
+   safe — animations only, no NFL footage re-broadcast. (The plain
+   `?mode=247` URL, without `clips=off`, is the website version that
+   plays the real clips.)
 2. In YouTube Studio: **Go Live → Stream**, copy the stream key into
    OBS (**Settings → Stream → YouTube**), and start streaming.
 3. **Something has to feed YouTube continuously.** OBS must keep
