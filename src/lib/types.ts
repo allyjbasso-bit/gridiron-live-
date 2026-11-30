@@ -188,3 +188,49 @@ export interface BroadcastStatus {
   ttsMuted: boolean;
   startedAt: string | null;
 }
+
+/**
+ * One ranked highlight for the Always On (24/7) Top Plays loop.
+ * Every field is copied from a real ESPN play + its scoreboard game —
+ * the rank/score are computed from the play's type and yards only.
+ * `play` is the mapped PlayEvent; the teams/scores give the matchup
+ * and score context shown on screen.
+ */
+export interface TopPlay {
+  rank: number;
+  /** Highlight score: TD 50+yards, turnover 40, sack 15, FG 20, else yards. */
+  highlightScore: number;
+  play: PlayEvent;
+  gameId: string;
+  homeTeam: Team;
+  awayTeam: Team;
+  /** Score at the time the play happened (from the play itself). */
+  homeScoreAtPlay: number;
+  awayScoreAtPlay: number;
+  /** Current/final score of the game (from the scoreboard). */
+  homeScoreNow: number;
+  awayScoreNow: number;
+  phase: BroadcastPhase;
+}
+
+/** Always On programming mode: live game on air, or Top Plays loop. */
+export type ProgrammingMode = 'live' | 'top-plays';
+
+/**
+ * The self-programming schedule for the Always On stream. Returned by
+ * GET /api/programming and polled by the broadcast page in ?mode=247.
+ */
+export interface ProgrammingState {
+  mode: ProgrammingMode;
+  /** Featured live game id when mode is 'live', else null. */
+  featuredGameId: string | null;
+  /** ISO kickoff of the next scheduled game, when no game is live. */
+  nextKickoffAt: string | null;
+  /** Seconds until that kickoff (server-side snapshot). */
+  secondsToKickoff: number | null;
+  week: number;
+  games: GameSummary[];
+  topPlays: TopPlay[];
+  source: 'espn-live' | 'sim-fallback' | 'licensed-live';
+  sourceNote: string;
+}

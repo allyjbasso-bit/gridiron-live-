@@ -782,6 +782,50 @@ export class EspnProvider implements SportsDataProvider {
     return this.getGameState(`espn-${picked.id}`);
   }
 
+  /**
+   * Mapped play-by-play for one scoreboard event, for the Always On
+   * Top Plays engine. Teams come from the (cached) scoreboard event —
+   * no summary fetch — and plays come from fetchAllPlays, so no ESPN
+   * endpoint code is duplicated here. Pregame events have no plays.
+   */
+  async getEventPlays(eventId: string): Promise<PlayEvent[]> {
+    const cleanId = eventId.replace(/^espn-/, '');
+    if (!/^\d+$/.test(cleanId)) return [];
+    const events = await this.getScoreboardEvents();
+    const event = events.find((e) => String(e.id) === cleanId);
+    const comp = event?.competitions?.[0];
+    if (!comp) return [];
+    if (mapPhase(comp.status) === 'pregame') return [];
+    const home = comp.competitors?.find((c) => c.homeAway === 'home');
+    const away = comp.competitors?.find((c) => c.homeAway === 'away');
+    if (!home?.team || !away?.team) return [];
+    const homeTeam = mapTeam(home.team, home.records);
+    const awayTeam = mapTeam(away.team, away.records);
+    const teamByEspnId = new Map<string, Team>();
+    if (home.team.id) teamByEspnId.set(home.team.id, homeTeam);
+    if (away.team.id) teamByEspnId.set(away.team.id, awayTeam);
+    const raw = await this.fetchAllPlays(cleanId);
+    return mapPlays(raw, cleanId, teamByEspnId, homeTeam);
+  }
+
+  /**
+   * ISO kickoff of the next scheduled (pregame) game on the scoreboard,
+   * or null when nothing is scheduled. Used by the Always On countdown.
+   */
+  async getNextKickoffAt(): Promise<string | null> {
+    const events = await this.getScoreboardEvents();
+    let soonest: number | null = null;
+    for (const event of events) {
+      const comp = event.competitions?.[0];
+      if (!comp?.date) continue;
+      if (mapPhase(comp.status) !== 'pregame') continue;
+      const t = Date.parse(comp.date);
+      if (!Number.isFinite(t)) continue;
+      if (soonest === null || t < soonest) soonest = t;
+    }
+    return soonest === null ? null : new Date(soonest).toISOString();
+  }
+
   /** A "tick" for live data is a refresh — ESPN advances the game, not us. */
   async tick(gameId: string): Promise<GameState | null> {
     gameCache.delete(gameId.replace(/^espn-/, ''));

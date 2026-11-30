@@ -1,4 +1,4 @@
-import type { PersonalityId } from './types';
+import type { PersonalityId, PlayEvent } from './types';
 
 /**
  * The two AI sportscaster personalities.
@@ -60,6 +60,36 @@ export const PERSONALITIES: Record<PersonalityId, Personality> = {
 
 export function getPersonality(id: PersonalityId): Personality {
   return PERSONALITIES[id];
+}
+
+/**
+ * Grounded template line for one Top Play — same wording style as the
+ * server template in /api/commentary, built ONLY from the play's own
+ * description, type and the score at the time of the play. Used by the
+ * Always On Top Plays loop, which runs unattended and does not call
+ * OpenAI per play. Never invents anything beyond the play itself.
+ */
+export function topPlayLine(
+  play: PlayEvent,
+  homeAbbr: string,
+  awayAbbr: string,
+  personality: PersonalityId,
+): string {
+  const prefix =
+    personality === 'max' ? 'And here we go — ' : 'A measured moment here — ';
+  const score = `${awayAbbr} ${play.awayScore}, ${homeAbbr} ${play.homeScore}`;
+  switch (play.type) {
+    case 'touchdown':
+      return `${prefix}${play.description} That makes it ${score}.`;
+    case 'field-goal':
+      return `${prefix}${play.description} The score now reads ${score}.`;
+    case 'turnover':
+      return `${prefix}${play.description} A huge swing — the score stays ${score}.`;
+    case 'sack':
+      return `${prefix}${play.description} A big stop in the backfield — score: ${score}.`;
+    default:
+      return `${prefix}${play.description} Score: ${score}.`;
+  }
 }
 
 /**

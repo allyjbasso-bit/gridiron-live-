@@ -1,4 +1,4 @@
-import type { GameState, GameSummary } from './types';
+import type { GameState, GameSummary, PlayEvent } from './types';
 import {
   getEngineGame,
   getEngineGames,
@@ -38,6 +38,10 @@ export interface SportsDataProvider {
   getGameState(gameId: string): Promise<GameState | null>;
   getFeaturedGame(): Promise<GameState | null>;
   tick(gameId: string): Promise<GameState | null>;
+  /** Mapped play-by-play for one game — the Always On Top Plays engine. */
+  getEventPlays(gameId: string): Promise<PlayEvent[]>;
+  /** ISO kickoff of the next scheduled game, or null when none is scheduled. */
+  getNextKickoffAt(): Promise<string | null>;
 }
 
 /** Which data source is actually feeding the broadcast right now. */
@@ -95,6 +99,16 @@ export class SimulatedProvider implements SportsDataProvider {
     this.ensureWeek();
     return tickGameById(gameId);
   }
+
+  async getEventPlays(gameId: string): Promise<PlayEvent[]> {
+    this.ensureWeek();
+    return getEngineGame(gameId)?.plays ?? [];
+  }
+
+  async getNextKickoffAt(): Promise<string | null> {
+    // The simulated week is always "now" — there is no future kickoff.
+    return null;
+  }
 }
 
 /**
@@ -139,6 +153,14 @@ export class LicensedProviderStub implements SportsDataProvider {
   }
 
   async tick(_gameId: string): Promise<GameState | null> {
+    throw this.notConfigured();
+  }
+
+  async getEventPlays(_gameId: string): Promise<PlayEvent[]> {
+    throw this.notConfigured();
+  }
+
+  async getNextKickoffAt(): Promise<string | null> {
     throw this.notConfigured();
   }
 }

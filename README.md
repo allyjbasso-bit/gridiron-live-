@@ -43,6 +43,7 @@ without touching the UI.
 │  /api/commentary   OpenAI, grounded on game-state facts only │
 │  /api/tts          ElevenLabs proxy (key stays server-side)  │
 │  /api/health       liveness + integration status             │
+│  /api/programming  Always On (24/7) schedule + Top Plays     │
 └──────────────┬───────────────────────────────┬───────────────┘
                │                               │
      src/lib/sim/* (NFL engine)     src/lib/data-provider.ts
@@ -190,6 +191,8 @@ Notes:
 4. Optional URL parameters:
    - `?game=nfl-w1-g3` — lock to a specific game instead of auto-select.
    - `?scene=scoreboard` — lock a scene instead of auto-rotation.
+   - `?mode=247` — Always On (24/7) stream: live games when one is on
+     air, Top Plays of the Week loop otherwise. See below.
 5. Audio: the broadcast page plays the announcer TTS and the music bed
    through the browser source. In OBS, set the Browser Source's audio to
    **Monitor and Output** if you want it on the stream. Browsers block
@@ -201,6 +204,63 @@ Notes:
    stage fills a 1080p canvas with no menus or admin controls visible.
 
 ---
+
+## Always On (24/7) mode
+
+`?mode=247` on `/broadcast` turns the broadcast into a self-programming
+24/7 stream — the format for running Gridiron Live on YouTube around
+the clock. The page polls `GET /api/programming` every 30 seconds and
+switches itself:
+
+| Situation | What airs |
+| --- | --- |
+| A game is live or at halftime | The live game, same as the standard broadcast. After every touchdown or turnover, a **REPLAY** overlay shows the animated recreation of that play for ~12 seconds, then returns to live. |
+| No game is live | **TOP PLAYS OF THE WEEK** — the 15 best plays of the week, one at a time, auto-advancing every 20 seconds and looping back to #1, each with its animated recreation and an announcer line. A countdown strip shows time to the next kickoff, and the stream flips to live automatically when a game starts. |
+
+**How Top Plays are ranked** (`src/lib/programming.ts`): every play
+from every game of the current week is scored — touchdown 50 + yards,
+turnover 40, sack 15, field goal 20, other plays by yards (long gains
+count) — and the top 15 are ranked. Only real ESPN plays are ever
+shown; the list is cached server-side for 5 minutes, plays from
+completed games are cached longer (they can't change), and at most 4
+games are fetched at once so the ESPN request rate stays gentle.
+Scoreboard reads reuse the adapter's 30s cache — the programming poll
+adds no extra scoreboard fetches.
+
+**The replays are animated recreations, not video.** ESPN's API
+supplies play-by-play text, not footage. Each replay is drawn from the
+play's own data (starting yard line, yards gained, score, quarter and
+clock) as a ball moving across a field strip. That is also what keeps
+the stream safe to run 24/7: real NFL footage on YouTube would face
+copyright claims and takedowns; these recreations are original content
+built from data.
+
+**Putting it on YouTube**
+
+1. Open `https://<your-domain>/broadcast?mode=247` as a **Browser
+   Source in OBS** (1920×1080, same as the standard setup above).
+2. In YouTube Studio: **Go Live → Stream**, copy the stream key into
+   OBS (**Settings → Stream → YouTube**), and start streaming.
+3. **Something has to feed YouTube continuously.** OBS must keep
+   running on a computer that stays on (a spare PC at home) or a cheap
+   cloud box (a small VPS running OBS headless, roughly $5–10/month).
+   If that machine sleeps or reboots, the stream goes down with it.
+4. Your channel needs live streaming enabled (verified account, no
+   live-stream restrictions in the last 90 days). Test first as an
+   unlisted stream, then go public.
+
+**Honest notes**
+
+- The Top Plays loop only has material once the week's games have
+  plays. Early in the week (before Thursday night football) the loop
+  is thin; it fills in as games are played.
+- The ESPN feed is unofficial and unlicensed (see "ESPN live adapter"
+  above). For a monetised YouTube channel, a licensed data feed is the
+  correct basis — the provider swap is a one-file change
+  (`src/lib/data-provider.ts`).
+- The stream's audio is the announcer TTS + music bed, same as the
+  standard broadcast. With no ElevenLabs key, TTS is skipped and the
+  commentary bar is text-only.
 
 ## ESPN live adapter (default — free, unofficial)
 
